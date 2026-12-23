@@ -2,8 +2,14 @@ name: Build Android APK
 
 on:
   push:
-    branches: [ main, master ]
   workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-apk:
@@ -24,7 +30,7 @@ jobs:
 
       - name: Accepter les licences Android SDK
         run: |
-          if [ -n "${ANDROID_SDK_ROOT:-}" ]; then
+          if [ -n "${ANDROID_SDK_ROOT:-}" ] && [ -x "${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" ]; then
             yes | "${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           fi
 
@@ -51,9 +57,24 @@ jobs:
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/NdjudiRadioSentinel-debug.apk
 
-      - name: Publier l'APK téléchargeable
+      - name: Publier l'APK dans Actions (Artefact)
         uses: actions/upload-artifact@v4
         with:
           name: NdjudiRadioSentinel-debug-apk
           path: app/build/outputs/apk/debug/NdjudiRadioSentinel-debug.apk
           if-no-files-found: error
+
+      - name: Publier l'APK dans Sorties (Releases)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK_PATH="app/build/outputs/apk/debug/NdjudiRadioSentinel-debug.apk"
+          if gh release view latest-apk >/dev/null 2>&1; then
+            gh release upload latest-apk "$APK_PATH" --clobber
+          else
+            gh release create latest-apk "$APK_PATH" \
+              --title "Ndjudi Radio Sentinel — Dernier APK" \
+              --notes "APK Android compilé automatiquement. Téléchargez le fichier .apk ci-dessous puis installez-le sur votre téléphone." \
+              --latest
+          fi
