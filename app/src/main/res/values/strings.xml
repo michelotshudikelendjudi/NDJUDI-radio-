@@ -1,0 +1,85 @@
+<resources>
+    <string name="app_name">Ndjudi Radio Sentinel</string>
+    <string name="app_tagline">TÉLÉMÉTRIE RF · RDC (26 PROVINCES)</string>
+
+    <!-- Navigation -->
+    <string name="nav_radar">Radar</string>
+    <string name="nav_longrange">500 km</string>
+    <string name="nav_spectrum">Spectre</string>
+    <string name="nav_alerts">Alertes</string>
+    <string name="nav_sentinel">Config</string>
+
+    <!-- Actions -->
+    <string name="action_scan_now">Balayer</string>
+    <string name="action_scan_zone">Scanner la zone</string>
+    <string name="action_analyze_zone">Analyser avec l\'IA</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_resume">Reprendre</string>
+    <string name="action_grant_permissions">Autoriser l\'accès</string>
+    <string name="action_open_settings">Paramètres</string>
+    <string name="action_export_report">Exporter le rapport</string>
+    <string name="action_add_note">Ajouter une note</string>
+    <string name="action_resolve">Résoudre</string>
+    <string name="action_clear_resolved">Effacer résolues</string>
+    <string name="action_trust">Faire confiance</string>
+    <string name="action_untrust">Retirer</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="action_listen">Écouter</string>
+    <string name="action_stop_radio">Arrêter</string>
+    <string name="action_change_zone">Changer de zone</string>
+    <string name="action_use_gps">Position GPS</string>
+
+    <!-- Descriptions d'accessibilité -->
+    <string name="cd_radar_canvas">Radar radiofréquence interactif affichant les émetteurs détectés</string>
+    <string name="cd_longrange_radar">Radar longue portée jusqu\'à 500 kilomètres affichant les stations radio et séismes</string>
+    <string name="cd_waveform_canvas">Graphique en direct des signaux RF et du flux magnétique</string>
+    <string name="cd_channel_chart">Graphique d\'occupation des canaux Wi-Fi</string>
+    <string name="cd_header_banner">Bannière de surveillance spectrale Ndjudi Radio Sentinel</string>
+    <string name="cd_sweep_toggle">Mettre en pause ou reprendre le balayage radio</string>
+    <string name="cd_manual_sweep">Lancer un balayage radio immédiat</string>
+    <string name="cd_emitter_icon">Icône de la bande radio de l\'émetteur</string>
+    <string name="cd_clear_search">Effacer la recherche</string>
+    <string name="cd_export_icon">Exporter le rapport de télémétrie</string>
+    <string name="cd_delete_item">Supprimer l\'enregistrement</string>
+    <string name="cd_resolve_alert">Marquer l\'alerte comme résolue</string>
+    <string name="cd_play_radio">Écouter la station radio en direct</string>
+    <string name="cd_stop_radio">Arrêter la lecture radio</string>
+
+    <!-- Statuts -->
+    <string name="status_nominal">NOMINAL</string>
+    <string name="status_elevated">RF ÉLEVÉ</string>
+    <string name="status_warning">PRUDENCE</string>
+    <string name="status_critical">ALERTE MENACE</string>
+    <string name="status_scanning">BALAYAGE</string>
+    <string name="status_paused">EN PAUSE</string>
+
+    <!-- Autorisations -->
+    <string name="perm_banner_title">Accès aux capteurs radio requis</string>
+    <string name="perm_banner_body">Autorisez la localisation, l\'analyse Bluetooth et l\'état téléphonique pour capter le Wi-Fi, le BLE, les antennes cellulaires et votre position GPS (suivi longue portée 500 km). Le magnétomètre EMF reste actif sans autorisation.</string>
+
+    <!-- États vides -->
+    <string name="empty_emitters_title">Aucun émetteur local détecté</string>
+    <string name="empty_emitters_body">Lancez un balayage ou autorisez l\'accès radio pour inspecter les émetteurs Wi-Fi, Bluetooth LE et cellulaires à proximité. Utilisez l\'onglet 500 km pour le suivi longue portée.</string>
+    <string name="empty_alerts_title">Journal d\'alertes dégagé</string>
+    <string name="empty_alerts_body">Aucune anomalie ne correspond à ce filtre. Les balayages locaux et les analyses de zone 500 km enregistrent automatiquement les alertes ici.</string>
+    <string name="empty_watchlist_title">Aucun émetteur de confiance</string>
+    <string name="empty_watchlist_body">Ouvrez un émetteur dans l\'onglet Spectre puis appuyez sur Faire confiance pour l\'ajouter à votre référence locale.</string>
+    <string name="empty_notes_title">Aucune note de terrain</string>
+    <string name="empty_notes_body">Appuyez sur Ajouter une note pour enregistrer une observation horodatée avec la valeur EMF et l\'état du réseau.</string>
+    <string name="empty_radio_title">Aucune station radio dans ce rayon</string>
+    <string name="empty_radio_body">Appuyez sur Scanner la zone, augmentez le rayon jusqu\'à 500 km ou choisissez une autre province de la RDC.</string>
+
+    <!-- Boîtes de dialogue -->
+    <string name="dialog_note_title">Enregistrer une note de terrain</string>
+    <string name="dialog_note_label_title">Lieu / Libellé</string>
+    <string name="dialog_note_label_body">Observation</string>
+    <string name="dialog_zone_title">Choisir une province (RDC)</string>
+
+    <!-- Classification des sources & SDR -->
+    <string name="action_refresh_usb">Vérifier USB SDR</string>
+    <string name="action_bands_guide">Bandes VHF/UHF</string>
+    <string name="sdr_none_title">Aucun récepteur SDR USB détecté</string>
+    <string name="sdr_none_body">Pour observer les bandes sans SIM (PMR446, VHF/UHF, marine, aviation), branchez un récepteur RTL-SDR / HackRF / Airspy via câble USB OTG. Un téléphone seul ne peut capter ni déchiffrer les radios police/militaires.</string>
+</resources>

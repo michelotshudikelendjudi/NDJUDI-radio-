@@ -1,0 +1,6 @@
+{
+  "name": "Ndjudi Radio Sentinel",
+  "description": "Sentinelle RF et radio longue portée jusqu'à 500 km en français : radar, stations radio en direct, analyse IA des événements de zone et alertes locales.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
