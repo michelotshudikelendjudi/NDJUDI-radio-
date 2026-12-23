@@ -280,7 +280,7 @@ fun RadarScreen(
                                             selectedContainerColor = dotColor.copy(alpha = 0.2f),
                                             selectedLabelColor = dotColor
                                         ),
-                                        modifier = Modifier.testTag("radar_freq_${em.address.take(6).lowercase()}")
+                                        modifier = Modifier.testTag("radar_freq_${em.address.replace(":", "").take(6).lowercase(Locale.US)}")
                                     )
                                 }
                             }
@@ -466,6 +466,7 @@ fun RadarScreen(
                 onTrackEmitter(fresh)
             },
             onLog = {
+                selectedRadarEmitter = null
                 onLogEmitter(fresh)
             },
             onInspectSpectrum = {
@@ -531,6 +532,8 @@ private fun SignalCoordinatesDialog(
                         "GPS de capture",
                         String.format(Locale.US, "%.5f, %.5f", allowed.latitude, allowed.longitude)
                     )
+                } else {
+                    DialogSpecRow("GPS de capture", "Position en cours de vérification")
                 }
                 Text(
                     text = "Précision : Android indique la position GPS de votre téléphone au moment de la détection ainsi que l'identifiant et la distance estimée. La position GPS exacte d'un émetteur distant ne peut pas être déterminée depuis un seul smartphone.",

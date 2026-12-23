@@ -40,10 +40,12 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.model.AlertSeverity
 import com.example.data.model.ChannelOccupancy
@@ -97,12 +99,17 @@ fun RfRadarCanvas(
     val cyan = SignalCyan
     val crimson = SignalCrimson
 
-    val labelPaint = androidx.compose.runtime.remember {
+    val density = LocalDensity.current
+    val labelTextPx = with(density) { 10.sp.toPx() }
+    val shadowRadiusPx = with(density) { 2.dp.toPx() }
+    val hitRadiusPx = with(density) { 30.dp.toPx() }
+
+    val labelPaint = androidx.compose.runtime.remember(labelTextPx, shadowRadiusPx) {
         android.graphics.Paint().apply {
             isAntiAlias = true
-            textSize = 24f
+            textSize = labelTextPx
             typeface = android.graphics.Typeface.create(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD)
-            setShadowLayer(4f, 0f, 0f, android.graphics.Color.BLACK)
+            setShadowLayer(shadowRadiusPx, 0f, 0f, android.graphics.Color.BLACK)
         }
     }
     val visibleEmitters = androidx.compose.runtime.remember(emitters) {
@@ -116,14 +123,14 @@ fun RfRadarCanvas(
                 .aspectRatio(1f)
                 .padding(4.dp)
                 .semantics { contentDescription = cd }
-                .pointerInput(visibleEmitters, onEmitterTap) {
+                .pointerInput(visibleEmitters, onEmitterTap, hitRadiusPx) {
                     if (onEmitterTap == null) return@pointerInput
                     detectTapGestures { tapOffset ->
                         val cx = size.width / 2f
                         val cy = size.height / 2f
                         val maxR = (minOf(size.width, size.height) / 2f) - 10f
                         var nearest: RfEmitter? = null
-                        var bestDist = 56f
+                        var bestDist = hitRadiusPx
                         for (em in visibleEmitters) {
                             val ratio = (1f - em.normalizedStrength).coerceIn(0.14f, 0.94f)
                             val r = maxR * ratio
@@ -219,8 +226,11 @@ fun RfRadarCanvas(
                     if (isThreat || em.isConnected || idx < 8) {
                         labelPaint.color = dotColor.toArgb()
                         val freqText = "${em.frequencyMhz} MHz"
-                        val textX = if (pos.x > center.x + maxRadius * 0.45f) pos.x - 108f else pos.x + 12f
-                        val textY = (pos.y - 8f).coerceIn(28f, size.height - 16f)
+                        val textW = labelPaint.measureText(freqText)
+                        val pad = labelTextPx * 0.8f
+                        val rawX = if (pos.x > center.x + maxRadius * 0.35f) pos.x - textW - pad else pos.x + pad
+                        val textX = rawX.coerceIn(pad, (size.width - textW - pad).coerceAtLeast(pad))
+                        val textY = (pos.y - pad * 0.5f).coerceIn(labelTextPx + 6f, size.height - 10f)
                         drawContext.canvas.nativeCanvas.drawText(freqText, textX, textY, labelPaint)
                     }
                 }
@@ -286,6 +296,18 @@ fun LongRangeRadarCanvas(
     val cyan = SignalCyan
     val emerald = SignalEmerald
     val ringColor = SentinelOutline
+    val density = LocalDensity.current
+    val hitRadiusPx = with(density) { 30.dp.toPx() }
+    val ringLabelPx = with(density) { 10.sp.toPx() }
+    val ringLabelPaint = androidx.compose.runtime.remember(ringLabelPx) {
+        android.graphics.Paint().apply {
+            isAntiAlias = true
+            textSize = ringLabelPx
+            textAlign = android.graphics.Paint.Align.CENTER
+            color = android.graphics.Color.argb(180, 165, 190, 205)
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.NORMAL)
+        }
+    }
     val geoStations = androidx.compose.runtime.remember(stations) {
         stations.filter { it.distanceKm != null && it.bearingDeg != null }.take(30)
     }
@@ -300,7 +322,7 @@ fun LongRangeRadarCanvas(
                 .aspectRatio(1f)
                 .padding(4.dp)
                 .semantics { contentDescription = cd }
-                .pointerInput(geoStations, geoEvents, radiusKm, onStationTap, onEventTap) {
+                .pointerInput(geoStations, geoEvents, radiusKm, onStationTap, onEventTap, hitRadiusPx) {
                     if (onStationTap == null && onEventTap == null) return@pointerInput
                     detectTapGestures { tapOffset ->
                         val cx = size.width / 2f
@@ -308,7 +330,7 @@ fun LongRangeRadarCanvas(
                         val maxR = (minOf(size.width, size.height) / 2f) - 10f
                         val denom = radiusKm.coerceAtLeast(1)
 
-                        var bestDist = 56f
+                        var bestDist = hitRadiusPx
                         var hitStation: RadioStation? = null
                         var hitEvent: ZoneEventItem? = null
 
@@ -418,7 +440,7 @@ fun LongRangeRadarCanvas(
                 }
 
                 // Stations radio géolocalisées
-                stations.filter { it.distanceKm != null && it.bearingDeg != null }.take(30).forEach { st ->
+                geoStations.forEach { st ->
                     val frac = ((st.distanceKm ?: 0.0) / radiusKm.coerceAtLeast(1)).toFloat().coerceIn(0.10f, 0.96f)
                     val angleRad = ((st.bearingDeg ?: 0.0) - 90.0) * PI / 180.0
                     val r = maxRadius * frac
@@ -428,7 +450,7 @@ fun LongRangeRadarCanvas(
                 }
 
                 // Événements sismiques / météo géolocalisés
-                events.filter { it.kind == ZoneEventKind.SEISMIC && it.distanceKm != null && it.bearingDeg != null }.forEach { ev ->
+                geoEvents.forEach { ev ->
                     val frac = ((ev.distanceKm ?: 0.0) / radiusKm.coerceAtLeast(1)).toFloat().coerceIn(0.12f, 0.96f)
                     val angleRad = ((ev.bearingDeg ?: 0.0) - 90.0) * PI / 180.0
                     val r = maxRadius * frac
@@ -437,6 +459,14 @@ fun LongRangeRadarCanvas(
                     drawCircle(color.copy(alpha = 0.45f), 12f, pos, style = Stroke(2f))
                     drawCircle(color, 5.2f, pos)
                 }
+
+                // Étiquette de distance sur l'anneau médian (50%)
+                drawContext.canvas.nativeCanvas.drawText(
+                    "${radiusKm / 2} km",
+                    center.x,
+                    center.y - maxRadius * 0.5f - 6f,
+                    ringLabelPaint
+                )
 
                 drawCircle(emerald.copy(alpha = 0.35f), 11f, center)
                 drawCircle(SignalAmber, 4.5f, center)
@@ -456,12 +486,6 @@ fun LongRangeRadarCanvas(
                 style = MaterialTheme.typography.labelSmall,
                 color = emerald,
                 modifier = Modifier.align(Alignment.TopCenter).padding(top = 16.dp)
-            )
-            Text(
-                text = "${radiusKm / 2} km",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                modifier = Modifier.align(Alignment.Center).padding(bottom = 120.dp)
             )
             Text(
                 text = "S",
@@ -596,8 +620,9 @@ fun ChannelOccupancyCanvas(
     modifier: Modifier = Modifier
 ) {
     val cd = stringResource(R.string.cd_channel_chart)
-    if (occupancy.isEmpty()) return
-    val maxCount = (occupancy.maxOfOrNull { it.count } ?: 1).coerceAtLeast(1)
+    val visibleOccupancy = occupancy.take(10)
+    if (visibleOccupancy.isEmpty()) return
+    val maxCount = (visibleOccupancy.maxOfOrNull { it.count } ?: 1).coerceAtLeast(1)
 
     Column(modifier = modifier.fillMaxWidth()) {
         Canvas(
@@ -606,13 +631,13 @@ fun ChannelOccupancyCanvas(
                 .height(110.dp)
                 .semantics { contentDescription = cd }
         ) {
-            val count = occupancy.size
+            val count = visibleOccupancy.size
             val gap = 10f
             val barWidth = ((size.width - gap * (count - 1)) / count).coerceIn(10f, 48f)
             val totalWidth = count * barWidth + (count - 1) * gap
             val startX = (size.width - totalWidth) / 2f
 
-            occupancy.forEachIndexed { idx, ch ->
+            visibleOccupancy.forEachIndexed { idx, ch ->
                 val frac = (ch.count.toFloat() / maxCount).coerceIn(0.12f, 1f)
                 val barHeight = size.height * 0.85f * frac
                 val x = startX + idx * (barWidth + gap)
@@ -635,7 +660,7 @@ fun ChannelOccupancyCanvas(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
-            occupancy.take(10).forEach { ch ->
+            visibleOccupancy.forEach { ch ->
                 Text(
                     text = "C${ch.channel}",
                     style = MaterialTheme.typography.labelSmall,

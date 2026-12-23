@@ -1097,7 +1097,7 @@ private fun ZonePickerDialog(
                         value = customLat,
                         onValueChange = { customLat = it },
                         label = { Text("Latitude") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
@@ -1105,7 +1105,7 @@ private fun ZonePickerDialog(
                         value = customLon,
                         onValueChange = { customLon = it },
                         label = { Text("Longitude") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )

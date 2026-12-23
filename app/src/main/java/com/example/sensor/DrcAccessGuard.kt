@@ -248,21 +248,22 @@ class DrcAccessGuard(private val context: Context) {
             return bestLast
         }
 
-        // Sinon demander une position fraîche au GPS ou réseau (max 8 secondes)
-        val fresh = withTimeoutOrNull(8_000L) {
-            requestFreshLocation(lm)
-        }
-        return fresh ?: bestLast
+        // Sinon demander une position fraîche (GPS 4 s puis repli Réseau 4 s en intérieur)
+        val fresh = if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+            withTimeoutOrNull(4_000L) {
+                requestFreshLocationFromProvider(lm, LocationManager.GPS_PROVIDER)
+            }
+        } else null
+        val fallbackNetwork = if (fresh == null && lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+            withTimeoutOrNull(4_000L) {
+                requestFreshLocationFromProvider(lm, LocationManager.NETWORK_PROVIDER)
+            }
+        } else null
+        return fresh ?: fallbackNetwork ?: bestLast
     }
 
     @SuppressLint("MissingPermission")
-    private suspend fun requestFreshLocation(lm: LocationManager): Location? {
-        val provider = when {
-            lm.isProviderEnabled(LocationManager.GPS_PROVIDER) -> LocationManager.GPS_PROVIDER
-            lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER) -> LocationManager.NETWORK_PROVIDER
-            else -> return null
-        }
-
+    private suspend fun requestFreshLocationFromProvider(lm: LocationManager, provider: String): Location? {
         return suspendCancellableCoroutine { cont ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 val signal = CancellationSignal()

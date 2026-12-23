@@ -131,10 +131,12 @@ fun SentinelApp(viewModel: SentinelViewModel) {
             accessState = state.drcAccessState,
             onRequestLocationPermission = requestPerms,
             onOpenLocationSettings = {
-                val intent = Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                runCatching {
+                    val intent = Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    context.startActivity(intent)
                 }
-                context.startActivity(intent)
             },
             onRetryCheck = viewModel::verifyDrcAccess
         )
@@ -310,9 +312,13 @@ fun SentinelApp(viewModel: SentinelViewModel) {
                                 trackedEmitterId = em.id
                             },
                             onLogEmitter = { em ->
+                                val allowed = state.drcAccessState as? DrcAccessState.Allowed
+                                val gps = allowed?.let {
+                                    " | GPS capture (${it.provinceName}) : ${String.format(java.util.Locale.US, "%.4f, %.4f", it.latitude, it.longitude)}"
+                                }.orEmpty()
                                 viewModel.addFieldNote(
                                     "Émetteur · ${em.displayName}",
-                                    "${em.kind.shortLabel} | ${em.address} | ${em.rssiDbm} dBm | ${em.frequencyMhz} MHz | ${em.security.label}"
+                                    "${em.kind.shortLabel} | ${em.address} | ${em.rssiDbm} dBm | ${em.frequencyMhz} MHz | ${em.security.label}$gps"
                                 )
                             }
                         )

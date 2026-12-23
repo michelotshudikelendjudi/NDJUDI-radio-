@@ -139,7 +139,7 @@ fun GeoBearingCalculatorCard(
                                 value = targetLatInput,
                                 onValueChange = { targetLatInput = it },
                                 label = { Text("Latitude B") },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                                 singleLine = true,
                                 modifier = Modifier.weight(1f).testTag("geo_lat_b_input")
                             )
@@ -147,7 +147,7 @@ fun GeoBearingCalculatorCard(
                                 value = targetLonInput,
                                 onValueChange = { targetLonInput = it },
                                 label = { Text("Longitude B") },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                                 singleLine = true,
                                 modifier = Modifier.weight(1f).testTag("geo_lon_b_input")
                             )

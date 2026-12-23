@@ -156,7 +156,7 @@ fun RfFieldToolkitCard(modifier: Modifier = Modifier) {
                     value = txPowerInput,
                     onValueChange = { txPowerInput = it },
                     label = { Text("Tx (dBm)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                     singleLine = true,
                     modifier = Modifier.weight(0.8f).testTag("tool_tx_input")
                 )
